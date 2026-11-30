@@ -248,5 +248,74 @@ namespace ChampHeart.API.Services
                 CreatedAt = booking.CreatedAt
             };
         }
+
+        public async Task<List<AdminBookingResponseDTO>> GetAllBookingsAsync()
+        {
+            return await _context.Bookings
+                .AsNoTracking()
+                .OrderByDescending(b => b.StartTime)
+                .Select(b => new AdminBookingResponseDTO
+                {
+                    Id = b.Id,
+                    ResourceId = b.ResourceId,
+                    ResourceName = b.Resource.Name,
+                    UserId = b.UserId,
+                    UserEmail = b.User.Email ?? string.Empty,
+                    StartTime = b.StartTime,
+                    EndTime = b.EndTime,
+                    Status = b.Status.ToString(),
+                    CreatedAt = b.CreatedAt
+                })
+                .ToListAsync();
+        }
+
+        public async Task<List<AdminBookingResponseDTO>> GetCalendarBookingsAsync(
+    DateOnly from,
+    DateOnly to)
+        {
+            if (to < from)
+            {
+                throw new ArgumentException(
+                    "End date must be on or after the start date.");
+            }
+
+            if (to.DayNumber - from.DayNumber > 62)
+            {
+                throw new ArgumentException(
+                    "Calendar range cannot exceed 63 days.");
+            }
+
+            // Convert clinic-local dates into UTC boundaries.
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
+                "America/Toronto");
+
+            var startUtc = TimeZoneInfo.ConvertTimeToUtc(
+                from.ToDateTime(TimeOnly.MinValue),
+                timeZone);
+
+            var endUtc = TimeZoneInfo.ConvertTimeToUtc(
+                to.AddDays(1).ToDateTime(TimeOnly.MinValue),
+                timeZone);
+
+            return await _context.Bookings
+                .AsNoTracking()
+                .Where(b =>
+                    b.StartTime < endUtc &&
+                    b.EndTime > startUtc)
+                .OrderBy(b => b.StartTime)
+                .Select(b => new AdminBookingResponseDTO
+                {
+                    Id = b.Id,
+                    ResourceId = b.ResourceId,
+                    ResourceName = b.Resource.Name,
+                    UserId = b.UserId,
+                    UserEmail = b.User.Email ?? string.Empty,
+                    StartTime = b.StartTime,
+                    EndTime = b.EndTime,
+                    Status = b.Status.ToString(),
+                    CreatedAt = b.CreatedAt
+                })
+                .ToListAsync();
+        }
     }
 }

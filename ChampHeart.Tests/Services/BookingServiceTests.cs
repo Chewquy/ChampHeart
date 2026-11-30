@@ -485,4 +485,69 @@ public class BookingServiceTests
 
         Assert.Empty(result);
     }
+
+
+    // TEST 24: Admin can retrieve bookings from all members
+    [Fact]
+    public async Task GetAllBookings_ReturnsAllMembersBookings()
+    {
+        using var db = new TestDatabase();
+        var service = new BookingService(db.Context);
+
+        await AddBookingAsync(db, userId: "member-1");
+        await AddBookingAsync(db, userId: "member-2");
+
+        var result = await service.GetAllBookingsAsync();
+
+        Assert.Equal(2, result.Count);
+        Assert.Contains(result, b => b.UserId == "member-1");
+        Assert.Contains(result, b => b.UserId == "member-2");
+        Assert.All(result, b =>
+            Assert.False(string.IsNullOrEmpty(b.UserEmail)));
+    }
+
+    // TEST 25: Calendar only returns appointments within range
+    [Fact]
+    public async Task GetCalendarBookings_FiltersByDate()
+    {
+        using var db = new TestDatabase();
+        var service = new BookingService(db.Context);
+
+        var start = DateTime.UtcNow.Date
+            .AddDays(10).AddHours(15);
+
+        await AddBookingAsync(
+            db,
+            startTime: start,
+            endTime: start.AddHours(1));
+
+        await AddBookingAsync(
+            db,
+            startTime: start.AddDays(3),
+            endTime: start.AddDays(3).AddHours(1));
+
+        var date = DateOnly.FromDateTime(start);
+
+        var result = await service.GetCalendarBookingsAsync(
+            date, date);
+
+        Assert.Single(result);
+    }
+
+    // TEST 26: Invalid calendar date range is rejected
+    [Fact]
+    public async Task GetCalendarBookings_InvalidRange_ThrowsException()
+    {
+        using var db = new TestDatabase();
+        var service = new BookingService(db.Context);
+
+        var from = DateOnly.FromDateTime(
+            DateTime.UtcNow.AddDays(10));
+
+        var to = from.AddDays(-1);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => service.GetCalendarBookingsAsync(from, to));
+    }
+
 }

@@ -56,5 +56,46 @@ namespace ChampHeart.API.Controllers
                 return Conflict(new { message = ex.Message });
             }
         }
+
+        // GET: api/admin/bookings
+        [HttpGet]
+        public async Task<ActionResult<List<AdminBookingResponseDTO>>>
+            GetAllBookings()
+        {
+            var bookings = await _bookingService
+                .GetAllBookingsAsync();
+
+            return Ok(bookings);
+        }
+
+        // GET: api/admin/calendar?from=2026-12-01&to=2026-12-31
+        [HttpGet("/api/admin/calendar")]
+        public async Task<ActionResult<List<AdminBookingResponseDTO>>>
+            GetCalendar(
+                [FromQuery] DateOnly? from,
+                [FromQuery] DateOnly? to)
+        {
+            if (!from.HasValue || !to.HasValue)
+            {
+                return BadRequest(new
+                {
+                    message = "Both from and to dates are required."
+                });
+            }
+
+            try
+            {
+                var bookings = await _bookingService
+                    .GetCalendarBookingsAsync(
+                        from.Value,
+                        to.Value);
+
+                return Ok(bookings);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
     }
 }
