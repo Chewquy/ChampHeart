@@ -13,5 +13,11 @@ namespace ChampHeart.API.Services.Interfaces
         Task<BookingResponseDTO> ApproveBookingAsync(int bookingId);
 
         Task<BookingResponseDTO> RejectBookingAsync(int bookingId);
+
+        Task<List<AdminBookingResponseDTO>> GetAllBookingsAsync();
+
+        Task<List<AdminBookingResponseDTO>> GetCalendarBookingsAsync(
+            DateOnly from,
+            DateOnly to);
     }
 }
