@@ -1,0 +1,70 @@
+﻿@model ResourceListViewModel
+
+@{
+    ViewData["Title"] = "Services";
+}
+
+<h2>Health Services</h2>
+<p class="text-muted">Browse the campus health services and book an appointment.</p>
+
+<form asp-action="Index" method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-4">
+        <label asp-for="Search" class="form-label"></label>
+        <input asp-for="Search" class="form-control" placeholder="e.g. Nursing Room" />
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category" class="form-select"
+                asp-items="@(new SelectList(Model.Categories))">
+            <option value="">All categories</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" type="date" class="form-control" />
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+@if (Model.Resources.Count == 0)
+{
+    <div class="alert alert-info">No services match your search.</div>
+}
+else
+{
+    <p>@Model.Resources.Count service(s) found.</p>
+
+    <table class="table table-striped table-bordered table-hover">
+        <thead class="thead-dark">
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Capacity</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var resource in Model.Resources)
+            {
+                <tr>
+                    <td>@resource.Name</td>
+                    <td>@resource.Category</td>
+                    <td>@resource.Description</td>
+                    <td>@resource.Capacity</td>
+                    <td>
+                        <a asp-controller="Resources" asp-action="Details" asp-route-id="@resource.Id"
+                           asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")">View</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
