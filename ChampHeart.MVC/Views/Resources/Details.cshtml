@@ -1,0 +1,65 @@
+﻿@model ResourceDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Resource.Name;
+}
+
+<h2>@Model.Resource.Name</h2>
+
+<dl class="row">
+    <dt class="col-sm-2">Category</dt>
+    <dd class="col-sm-10">@Model.Resource.Category</dd>
+
+    <dt class="col-sm-2">Description</dt>
+    <dd class="col-sm-10">@Model.Resource.Description</dd>
+
+    <dt class="col-sm-2">Capacity</dt>
+    <dd class="col-sm-10">@Model.Resource.Capacity</dd>
+</dl>
+
+<h4>Availability</h4>
+
+<form asp-action="Details" asp-route-id="@Model.Resource.Id" method="get" class="row g-3 align-items-end mb-3">
+    <div class="col-md-4">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" type="date" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary">Show times</button>
+    </div>
+</form>
+
+<p class="text-muted">
+    Clinic hours are 9:00 to 17:00 (Toronto time). Appointments are 30 minutes.
+</p>
+
+@if (!Model.Slots.Any(s => s.IsAvailable))
+{
+    <div class="alert alert-info">No free times on this date. Please choose another day.</div>
+}
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @foreach (var slot in Model.Slots)
+    {
+        var start = ClinicTime.ToLocal(slot.StartTime);
+        var end = ClinicTime.ToLocal(slot.EndTime);
+
+        if (slot.IsAvailable)
+        {
+            <a class="btn btn-outline-success"
+               asp-controller="Bookings" asp-action="Create"
+               asp-route-resourceId="@Model.Resource.Id"
+               asp-route-start="@DateTime.SpecifyKind(slot.StartTime, DateTimeKind.Utc).ToString("o")">
+                @start.ToString("HH:mm") - @end.ToString("HH:mm")
+            </a>
+        }
+        else
+        {
+            <span class="btn btn-outline-secondary disabled">
+                @start.ToString("HH:mm") - @end.ToString("HH:mm")
+            </span>
+        }
+    }
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary">Back to services</a>

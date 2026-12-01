@@ -19,7 +19,7 @@ public class ResourcesController : Controller
     [HttpGet]
     public async Task<IActionResult> Index(ResourceListViewModel model)
     {
-        if (model.Date.HasValue && model.Date.Value < DateOnly.FromDateTime(DateTime.Today))
+        if (model.Date.HasValue && model.Date.Value < ClinicTime.Today())
         {
             ModelState.AddModelError(nameof(model.Date), "Please choose today or a future date.");
             model.Date = null;
@@ -46,6 +46,46 @@ public class ResourcesController : Controller
                 .Distinct()
                 .OrderBy(c => c)
                 .ToList();
+        }
+
+        return View(model);
+    }
+
+    // GET: /Resources/Details/5?date=2026-12-03
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, DateOnly? date)
+    {
+        var resourceResult = await _resourceApiService.GetResourceByIdAsync(id);
+
+        if (!resourceResult.Success || resourceResult.Data == null)
+        {
+            TempData["ErrorMessage"] = resourceResult.ErrorMessage;
+            return RedirectToAction("Index");
+        }
+
+        // Default to today, and never show past dates
+        var selectedDate = date ?? ClinicTime.Today();
+
+        if (selectedDate < ClinicTime.Today())
+        {
+            selectedDate = ClinicTime.Today();
+        }
+
+        var model = new ResourceDetailsViewModel
+        {
+            Resource = resourceResult.Data,
+            Date = selectedDate
+        };
+
+        var slotsResult = await _resourceApiService.GetAvailabilityAsync(id, selectedDate);
+
+        if (slotsResult.Success && slotsResult.Data != null)
+        {
+            model.Slots = slotsResult.Data;
+        }
+        else
+        {
+            TempData["ErrorMessage"] = slotsResult.ErrorMessage;
         }
 
         return View(model);
