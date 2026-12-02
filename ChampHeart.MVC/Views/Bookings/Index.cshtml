@@ -5,6 +5,9 @@
 }
 
 <h2>My Bookings</h2>
+<p class="text-muted">
+    Pending and approved bookings can be cancelled up to 24 hours before the appointment.
+</p>
 
 @if (Model.Count == 0)
 {
@@ -23,6 +26,7 @@ else
                 <th>Time</th>
                 <th>Status</th>
                 <th>Requested on</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -30,6 +34,9 @@ else
             {
                 var start = ClinicTime.ToLocal(booking.StartTime);
                 var end = ClinicTime.ToLocal(booking.EndTime);
+                var isActive = booking.Status == "Pending" || booking.Status == "Approved";
+                var canCancel = isActive &&
+                    DateTime.SpecifyKind(booking.StartTime, DateTimeKind.Utc) > DateTime.UtcNow.AddHours(24);
 
                 <tr>
                     <td>@booking.ResourceName</td>
@@ -37,6 +44,19 @@ else
                     <td>@start.ToString("HH:mm") - @end.ToString("HH:mm")</td>
                     <td><partial name="_StatusBadge" model="booking.Status" /></td>
                     <td>@ClinicTime.ToLocal(booking.CreatedAt).ToString("MMM d, yyyy")</td>
+                    <td>
+                        @if (canCancel)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@booking.Id" method="post"
+                                  onsubmit="return confirm('Cancel this booking?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                            </form>
+                        }
+                        else if (isActive)
+                        {
+                            <small class="text-muted">Less than 24h away</small>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>

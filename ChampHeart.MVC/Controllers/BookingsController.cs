@@ -118,6 +118,26 @@ public class BookingsController : Controller
         return RedirectToAction("Index");
     }
 
+    // POST: /Bookings/Cancel/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        // The API enforces the rules: owner only, at least 24 hours before the appointment
+        var result = await _bookingApiService.CancelBookingAsync(id);
+
+        if (result.Success)
+        {
+            TempData["SuccessMessage"] = "Your booking was cancelled.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] = result.ErrorMessage;
+        }
+
+        return RedirectToAction("Index");
+    }
+
     // Read the UTC start time passed from the availability page
     private static bool TryParseStart(string? start, out DateTimeOffset startUtc)
     {

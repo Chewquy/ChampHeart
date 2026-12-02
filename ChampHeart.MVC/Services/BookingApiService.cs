@@ -50,4 +50,18 @@ public class BookingApiService : ApiServiceBase, IBookingApiService
         return ApiResult<List<BookingResponseDTO>>.Ok(
             bookings ?? new List<BookingResponseDTO>());
     }
+
+    // DELETE: api/bookings/5
+    public async Task<ApiResult> CancelBookingAsync(int id)
+    {
+        var response = await _httpClient.DeleteAsync($"api/bookings/{id}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return ApiResult.Fail(
+                await ReadErrorAsync(response), (int)response.StatusCode);
+        }
+
+        return ApiResult.Ok();
+    }
 }

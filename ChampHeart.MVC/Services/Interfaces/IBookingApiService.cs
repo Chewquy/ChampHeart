@@ -8,4 +8,6 @@ public interface IBookingApiService
     Task<ApiResult<BookingResponseDTO>> CreateBookingAsync(CreateBookingDTO request);
 
     Task<ApiResult<List<BookingResponseDTO>>> GetMyBookingsAsync();
+
+    Task<ApiResult> CancelBookingAsync(int id);
 }
