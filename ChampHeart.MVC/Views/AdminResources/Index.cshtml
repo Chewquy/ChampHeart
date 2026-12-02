@@ -1,0 +1,54 @@
+﻿@model List<ChampHeart.MVC.DTOs.ResourceResponseDTO>
+
+@{
+    ViewData["Title"] = "Manage Resources";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Manage Resources</h2>
+    <a asp-action="Add" class="btn btn-primary">Add Resource</a>
+</div>
+
+<p>@Model.Count resource(s), @Model.Count(r => r.IsActive) active.</p>
+
+<table class="table table-striped table-bordered table-hover">
+    <thead class="thead-dark">
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Capacity</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var resource in Model)
+        {
+            <tr class="@(resource.IsActive ? "" : "text-muted")">
+                <td>@resource.Name</td>
+                <td>@resource.Category</td>
+                <td>@resource.Description</td>
+                <td>@resource.Capacity</td>
+                <td>
+                    @if (resource.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inactive</span>
+                    }
+                </td>
+                <td>
+                    <a asp-controller="AdminResources" asp-action="Edit" asp-route-id="@resource.Id">Edit</a>
+                    @if (resource.IsActive)
+                    {
+                        <text> | </text>
+                        <a asp-controller="AdminResources" asp-action="Delete" asp-route-id="@resource.Id">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
