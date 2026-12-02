@@ -32,4 +32,22 @@ public class BookingApiService : ApiServiceBase, IBookingApiService
 
         return ApiResult<BookingResponseDTO>.Ok(booking);
     }
+
+    // GET: api/bookings/mine
+    public async Task<ApiResult<List<BookingResponseDTO>>> GetMyBookingsAsync()
+    {
+        var response = await _httpClient.GetAsync("api/bookings/mine");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return ApiResult<List<BookingResponseDTO>>.Fail(
+                await ReadErrorAsync(response), (int)response.StatusCode);
+        }
+
+        var bookings = await response.Content
+            .ReadFromJsonAsync<List<BookingResponseDTO>>();
+
+        return ApiResult<List<BookingResponseDTO>>.Ok(
+            bookings ?? new List<BookingResponseDTO>());
+    }
 }

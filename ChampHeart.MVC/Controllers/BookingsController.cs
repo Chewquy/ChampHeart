@@ -21,6 +21,21 @@ public class BookingsController : Controller
         _resourceApiService = resourceApiService;
     }
 
+    // GET: /Bookings
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var result = await _bookingApiService.GetMyBookingsAsync();
+
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.ErrorMessage;
+            return View(new List<BookingResponseDTO>());
+        }
+
+        return View(result.Data);
+    }
+
     // GET: /Bookings/Create?resourceId=5&start=2026-12-03T14:00:00Z
     [HttpGet]
     public async Task<IActionResult> Create(int resourceId, string? start)
@@ -100,7 +115,7 @@ public class BookingsController : Controller
         TempData["SuccessMessage"] =
             $"Your booking for {model.ResourceName} on {model.LocalStart:MMMM d} at {model.LocalStart:HH:mm} was sent and is pending approval.";
 
-        return RedirectToAction("Index", "Resources");
+        return RedirectToAction("Index");
     }
 
     // Read the UTC start time passed from the availability page

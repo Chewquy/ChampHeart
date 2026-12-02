@@ -6,4 +6,6 @@ namespace ChampHeart.MVC.Services.Interfaces;
 public interface IBookingApiService
 {
     Task<ApiResult<BookingResponseDTO>> CreateBookingAsync(CreateBookingDTO request);
+
+    Task<ApiResult<List<BookingResponseDTO>>> GetMyBookingsAsync();
 }
