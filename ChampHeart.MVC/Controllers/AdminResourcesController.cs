@@ -119,6 +119,40 @@ public class AdminResourcesController : Controller
         return RedirectToAction("Index");
     }
 
+    // GET: /AdminResources/Delete/5
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var result = await _adminResourceApiService.GetResourceByIdAsync(id);
+
+        if (!result.Success || result.Data == null)
+        {
+            TempData["ErrorMessage"] = result.ErrorMessage;
+            return RedirectToAction("Index");
+        }
+
+        return View(result.Data);
+    }
+
+    // POST: /AdminResources/Delete/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id, ResourceResponseDTO resource)
+    {
+        var result = await _adminResourceApiService.DeleteResourceAsync(id);
+
+        if (result.Success)
+        {
+            TempData["SuccessMessage"] = $"{resource.Name} was deleted and is no longer available to members.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] = result.ErrorMessage;
+        }
+
+        return RedirectToAction("Index");
+    }
+
     // Existing categories, suggested in the category field
     private async Task LoadCategoriesAsync()
     {

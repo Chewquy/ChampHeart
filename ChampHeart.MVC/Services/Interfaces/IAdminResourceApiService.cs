@@ -12,4 +12,6 @@ public interface IAdminResourceApiService
     Task<ApiResult<ResourceResponseDTO>> CreateResourceAsync(CreateResourceDTO request);
 
     Task<ApiResult<ResourceResponseDTO>> UpdateResourceAsync(int id, UpdateResourceDTO request);
+
+    Task<ApiResult> DeleteResourceAsync(int id);
 }

@@ -66,6 +66,20 @@ public class AdminResourceApiService : ApiServiceBase, IAdminResourceApiService
         return await ReadResourceAsync(response);
     }
 
+    // DELETE: api/admin/resources/5 (soft delete, the resource becomes inactive)
+    public async Task<ApiResult> DeleteResourceAsync(int id)
+    {
+        var response = await _httpClient.DeleteAsync($"api/admin/resources/{id}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return ApiResult.Fail(
+                await ReadErrorAsync(response), (int)response.StatusCode);
+        }
+
+        return ApiResult.Ok();
+    }
+
     // Read a resource from a create or update response
     private static async Task<ApiResult<ResourceResponseDTO>> ReadResourceAsync(HttpResponseMessage response)
     {
