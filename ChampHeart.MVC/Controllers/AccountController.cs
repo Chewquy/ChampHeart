@@ -151,4 +151,13 @@ public class AccountController : Controller
 
         return RedirectToAction("Index", "Home");
     }
+
+    // GET: /Account/AccessDenied
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
+    }
 }

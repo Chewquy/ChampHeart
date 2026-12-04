@@ -1,5 +1,7 @@
+using ChampHeart.MVC.Models;
 using ChampHeart.MVC.Services;
 using ChampHeart.MVC.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +33,20 @@ builder.Services
         options.AccessDeniedPath = "/Account/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
         options.Cookie.HttpOnly = true;
+
+        // Log the user out of the MVC when the JWT in session is missing or expired,
+        // so the MVC never shows a user as logged in while the API would return 401
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var token = new ChampHeartSession(context.HttpContext.Session).GetToken();
+
+            if (token == null || token.ExpiresAt <= DateTime.UtcNow)
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -75,11 +91,12 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseRouting();
 
+// must be called before routes are mapped, and before authentication
+// because the cookie check above reads the JWT from session
+app.UseSession();
+
 app.UseAuthentication();
 app.UseAuthorization();
-
-// must be called before routes are mapped
-app.UseSession();
 
 app.MapStaticAssets();
 
