@@ -109,11 +109,11 @@ public class TokenServiceTests
         var before = DateTime.UtcNow;
 
         var result = await service.GenerateTokenAsync(
-        var parameters = new TokenValidationParameters
             NewUser());
 
         var handler = new JwtSecurityTokenHandler();
 
+        var parameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
             ValidIssuer = "ChampHeart.API",
