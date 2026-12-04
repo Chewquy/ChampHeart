@@ -15,7 +15,7 @@ public class BookingApiService : ApiServiceBase, IBookingApiService
     // POST: api/bookings
     public async Task<ApiResult<BookingResponseDTO>> CreateBookingAsync(CreateBookingDTO request)
     {
-        var response = await _httpClient.PostAsJsonAsync("api/bookings", request);
+        var response = await SendAsync(() => _httpClient.PostAsJsonAsync("api/bookings", request));
 
         if (!response.IsSuccessStatusCode)
         {
@@ -36,7 +36,7 @@ public class BookingApiService : ApiServiceBase, IBookingApiService
     // GET: api/bookings/mine
     public async Task<ApiResult<List<BookingResponseDTO>>> GetMyBookingsAsync()
     {
-        var response = await _httpClient.GetAsync("api/bookings/mine");
+        var response = await SendAsync(() => _httpClient.GetAsync("api/bookings/mine"));
 
         if (!response.IsSuccessStatusCode)
         {
@@ -54,7 +54,7 @@ public class BookingApiService : ApiServiceBase, IBookingApiService
     // DELETE: api/bookings/5
     public async Task<ApiResult> CancelBookingAsync(int id)
     {
-        var response = await _httpClient.DeleteAsync($"api/bookings/{id}");
+        var response = await SendAsync(() => _httpClient.DeleteAsync($"api/bookings/{id}"));
 
         if (!response.IsSuccessStatusCode)
         {

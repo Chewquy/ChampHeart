@@ -15,7 +15,7 @@ public class AuthApiService : ApiServiceBase, IAuthApiService
     // POST: api/auth/token
     public async Task<ApiResult<TokenResponseDTO>> LoginAsync(LoginDTO request)
     {
-        var response = await _httpClient.PostAsJsonAsync("api/auth/token", request);
+        var response = await SendAsync(() => _httpClient.PostAsJsonAsync("api/auth/token", request));
 
         if (!response.IsSuccessStatusCode)
         {
@@ -36,7 +36,7 @@ public class AuthApiService : ApiServiceBase, IAuthApiService
     // POST: api/auth/register
     public async Task<ApiResult> RegisterAsync(RegisterDTO request)
     {
-        var response = await _httpClient.PostAsJsonAsync("api/auth/register", request);
+        var response = await SendAsync(() => _httpClient.PostAsJsonAsync("api/auth/register", request));
 
         if (!response.IsSuccessStatusCode)
         {

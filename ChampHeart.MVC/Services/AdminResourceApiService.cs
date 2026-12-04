@@ -15,7 +15,7 @@ public class AdminResourceApiService : ApiServiceBase, IAdminResourceApiService
     // GET: api/admin/resources (includes inactive resources)
     public async Task<ApiResult<List<ResourceResponseDTO>>> GetAllResourcesAsync()
     {
-        var response = await _httpClient.GetAsync("api/admin/resources");
+        var response = await SendAsync(() => _httpClient.GetAsync("api/admin/resources"));
 
         if (!response.IsSuccessStatusCode)
         {
@@ -53,7 +53,7 @@ public class AdminResourceApiService : ApiServiceBase, IAdminResourceApiService
     // POST: api/admin/resources
     public async Task<ApiResult<ResourceResponseDTO>> CreateResourceAsync(CreateResourceDTO request)
     {
-        var response = await _httpClient.PostAsJsonAsync("api/admin/resources", request);
+        var response = await SendAsync(() => _httpClient.PostAsJsonAsync("api/admin/resources", request));
 
         return await ReadResourceAsync(response);
     }
@@ -61,7 +61,7 @@ public class AdminResourceApiService : ApiServiceBase, IAdminResourceApiService
     // PUT: api/admin/resources/5
     public async Task<ApiResult<ResourceResponseDTO>> UpdateResourceAsync(int id, UpdateResourceDTO request)
     {
-        var response = await _httpClient.PutAsJsonAsync($"api/admin/resources/{id}", request);
+        var response = await SendAsync(() => _httpClient.PutAsJsonAsync($"api/admin/resources/{id}", request));
 
         return await ReadResourceAsync(response);
     }
@@ -69,7 +69,7 @@ public class AdminResourceApiService : ApiServiceBase, IAdminResourceApiService
     // DELETE: api/admin/resources/5 (soft delete, the resource becomes inactive)
     public async Task<ApiResult> DeleteResourceAsync(int id)
     {
-        var response = await _httpClient.DeleteAsync($"api/admin/resources/{id}");
+        var response = await SendAsync(() => _httpClient.DeleteAsync($"api/admin/resources/{id}"));
 
         if (!response.IsSuccessStatusCode)
         {

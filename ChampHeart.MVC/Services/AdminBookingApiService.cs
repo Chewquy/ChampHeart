@@ -15,7 +15,7 @@ public class AdminBookingApiService : ApiServiceBase, IAdminBookingApiService
     // GET: api/admin/bookings
     public async Task<ApiResult<List<AdminBookingResponseDTO>>> GetAllBookingsAsync()
     {
-        var response = await _httpClient.GetAsync("api/admin/bookings");
+        var response = await SendAsync(() => _httpClient.GetAsync("api/admin/bookings"));
 
         if (!response.IsSuccessStatusCode)
         {
@@ -33,7 +33,7 @@ public class AdminBookingApiService : ApiServiceBase, IAdminBookingApiService
     // POST: api/admin/bookings/5/approve
     public async Task<ApiResult> ApproveBookingAsync(int id)
     {
-        var response = await _httpClient.PostAsync($"api/admin/bookings/{id}/approve", null);
+        var response = await SendAsync(() => _httpClient.PostAsync($"api/admin/bookings/{id}/approve", null));
 
         if (!response.IsSuccessStatusCode)
         {
@@ -47,7 +47,7 @@ public class AdminBookingApiService : ApiServiceBase, IAdminBookingApiService
     // POST: api/admin/bookings/5/reject
     public async Task<ApiResult> RejectBookingAsync(int id)
     {
-        var response = await _httpClient.PostAsync($"api/admin/bookings/{id}/reject", null);
+        var response = await SendAsync(() => _httpClient.PostAsync($"api/admin/bookings/{id}/reject", null));
 
         if (!response.IsSuccessStatusCode)
         {
@@ -61,8 +61,8 @@ public class AdminBookingApiService : ApiServiceBase, IAdminBookingApiService
     // GET: api/admin/calendar?from=2026-12-01&to=2026-12-31
     public async Task<ApiResult<List<AdminBookingResponseDTO>>> GetCalendarAsync(DateOnly from, DateOnly to)
     {
-        var response = await _httpClient.GetAsync(
-            $"api/admin/calendar?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
+        var response = await SendAsync(() => _httpClient.GetAsync(
+            $"api/admin/calendar?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}"));
 
         if (!response.IsSuccessStatusCode)
         {

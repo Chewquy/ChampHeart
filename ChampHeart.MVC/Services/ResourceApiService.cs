@@ -40,7 +40,7 @@ public class ResourceApiService : ApiServiceBase, IResourceApiService
             url += "?" + string.Join("&", query);
         }
 
-        var response = await _httpClient.GetAsync(url);
+        var response = await SendAsync(() => _httpClient.GetAsync(url));
 
         if (!response.IsSuccessStatusCode)
         {
@@ -58,7 +58,7 @@ public class ResourceApiService : ApiServiceBase, IResourceApiService
     // GET: api/resources/5
     public async Task<ApiResult<ResourceResponseDTO>> GetResourceByIdAsync(int id)
     {
-        var response = await _httpClient.GetAsync($"api/resources/{id}");
+        var response = await SendAsync(() => _httpClient.GetAsync($"api/resources/{id}"));
 
         if (!response.IsSuccessStatusCode)
         {
@@ -80,8 +80,8 @@ public class ResourceApiService : ApiServiceBase, IResourceApiService
     public async Task<ApiResult<List<AvailabilitySlotDTO>>> GetAvailabilityAsync(
         int id, DateOnly date)
     {
-        var response = await _httpClient.GetAsync(
-            $"api/resources/{id}/availability?date={date:yyyy-MM-dd}");
+        var response = await SendAsync(() => _httpClient.GetAsync(
+            $"api/resources/{id}/availability?date={date:yyyy-MM-dd}"));
 
         if (!response.IsSuccessStatusCode)
         {

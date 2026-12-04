@@ -29,6 +29,25 @@ public abstract class ApiServiceBase
         }
     }
 
+    // Send a request to the API; if the API cannot be reached, return a 503 response
+    // instead of crashing the page with an exception
+    protected static async Task<HttpResponseMessage> SendAsync(Func<Task<HttpResponseMessage>> request)
+    {
+        try
+        {
+            return await request();
+        }
+        catch (HttpRequestException)
+        {
+            return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+        }
+        catch (TaskCanceledException)
+        {
+            // The request timed out
+            return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+        }
+    }
+
     // Read the error message returned by the API ({ message } or { errors })
     protected static async Task<string> ReadErrorAsync(HttpResponseMessage response)
     {
@@ -79,6 +98,7 @@ public abstract class ApiServiceBase
             HttpStatusCode.Unauthorized => "Your session has expired. Please log in again.",
             HttpStatusCode.Forbidden => "You do not have permission to do this.",
             HttpStatusCode.NotFound => "The requested item was not found.",
+            HttpStatusCode.ServiceUnavailable => "The server is not reachable right now. Please try again in a moment.",
             _ => "Something went wrong. Please try again."
         };
     }
