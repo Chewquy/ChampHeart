@@ -10,4 +10,6 @@ public interface IAdminBookingApiService
     Task<ApiResult> ApproveBookingAsync(int id);
 
     Task<ApiResult> RejectBookingAsync(int id);
+
+    Task<ApiResult<List<AdminBookingResponseDTO>>> GetCalendarAsync(DateOnly from, DateOnly to);
 }

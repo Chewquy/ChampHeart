@@ -57,4 +57,23 @@ public class AdminBookingApiService : ApiServiceBase, IAdminBookingApiService
 
         return ApiResult.Ok();
     }
+
+    // GET: api/admin/calendar?from=2026-12-01&to=2026-12-31
+    public async Task<ApiResult<List<AdminBookingResponseDTO>>> GetCalendarAsync(DateOnly from, DateOnly to)
+    {
+        var response = await _httpClient.GetAsync(
+            $"api/admin/calendar?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return ApiResult<List<AdminBookingResponseDTO>>.Fail(
+                await ReadErrorAsync(response), (int)response.StatusCode);
+        }
+
+        var bookings = await response.Content
+            .ReadFromJsonAsync<List<AdminBookingResponseDTO>>();
+
+        return ApiResult<List<AdminBookingResponseDTO>>.Ok(
+            bookings ?? new List<AdminBookingResponseDTO>());
+    }
 }

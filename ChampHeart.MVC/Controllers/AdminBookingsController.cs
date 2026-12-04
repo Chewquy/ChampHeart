@@ -1,4 +1,5 @@
 ﻿using ChampHeart.MVC.DTOs;
+using ChampHeart.MVC.Models;
 using ChampHeart.MVC.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -82,5 +83,46 @@ public class AdminBookingsController : Controller
         }
 
         return RedirectToAction("Index");
+    }
+
+    // GET: /AdminBookings/Calendar?year=2026&month=12
+    [HttpGet]
+    public async Task<IActionResult> Calendar(int? year, int? month)
+    {
+        var today = ClinicTime.Today();
+        var selectedYear = year ?? today.Year;
+        var selectedMonth = month ?? today.Month;
+
+        if (selectedMonth < 1 || selectedMonth > 12 || selectedYear < 2000 || selectedYear > 2100)
+        {
+            selectedYear = today.Year;
+            selectedMonth = today.Month;
+        }
+
+        var firstOfMonth = new DateOnly(selectedYear, selectedMonth, 1);
+        var lastOfMonth = firstOfMonth.AddMonths(1).AddDays(-1);
+
+        var model = new CalendarViewModel
+        {
+            Month = firstOfMonth,
+            GridStart = firstOfMonth.AddDays(-(int)firstOfMonth.DayOfWeek),
+            GridEnd = lastOfMonth.AddDays(6 - (int)lastOfMonth.DayOfWeek)
+        };
+
+        var result = await _adminBookingApiService.GetCalendarAsync(model.GridStart, model.GridEnd);
+
+        if (result.Success && result.Data != null)
+        {
+            // Only bookings that hold the resource are shown on the calendar
+            model.Bookings = result.Data
+                .Where(b => b.Status == "Approved" || b.Status == "Pending")
+                .ToList();
+        }
+        else
+        {
+            TempData["ErrorMessage"] = result.ErrorMessage;
+        }
+
+        return View(model);
     }
 }
