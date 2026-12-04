@@ -105,17 +105,20 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Initialize sample data
+// Apply migrations and initialize sample data
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
 
+    var context = services
+        .GetRequiredService<ApplicationDbContext>();
+
+    // Creates or updates the database (local SQL Server, Docker or Azure SQL)
+    await context.Database.MigrateAsync();
+
     await IdentitySeeder.SeedAsync(
         services,
         app.Configuration);
-
-    var context = services
-        .GetRequiredService<ApplicationDbContext>();
 
     await ResourceSeeder.SeedAsync(context);
 }

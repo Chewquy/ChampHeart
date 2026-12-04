@@ -1,0 +1,14 @@
+﻿@model string
+
+@{
+    var badgeClass = Model switch
+    {
+        "Approved" => "bg-success",
+        "Pending" => "bg-warning text-dark",
+        "Rejected" => "bg-danger",
+        "Cancelled" => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+}
+
+<span class="badge @badgeClass">@Model</span>

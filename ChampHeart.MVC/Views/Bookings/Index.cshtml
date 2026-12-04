@@ -1,0 +1,66 @@
+﻿@model List<ChampHeart.MVC.DTOs.BookingResponseDTO>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<h2>My Bookings</h2>
+<p class="text-muted">
+    Pending and approved bookings can be cancelled up to 24 hours before the appointment.
+</p>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        You have no bookings yet.
+        <a asp-controller="Resources" asp-action="Index">Browse services</a> to book an appointment.
+    </div>
+}
+else
+{
+    <table class="table table-striped table-bordered table-hover">
+        <thead class="thead-dark">
+            <tr>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Requested on</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in Model)
+            {
+                var start = ClinicTime.ToLocal(booking.StartTime);
+                var end = ClinicTime.ToLocal(booking.EndTime);
+                var isActive = booking.Status == "Pending" || booking.Status == "Approved";
+                var canCancel = isActive &&
+                    DateTime.SpecifyKind(booking.StartTime, DateTimeKind.Utc) > DateTime.UtcNow.AddHours(24);
+
+                <tr>
+                    <td>@booking.ResourceName</td>
+                    <td>@start.ToString("ddd, MMM d, yyyy")</td>
+                    <td>@start.ToString("HH:mm") - @end.ToString("HH:mm")</td>
+                    <td><partial name="_StatusBadge" model="booking.Status" /></td>
+                    <td>@ClinicTime.ToLocal(booking.CreatedAt).ToString("MMM d, yyyy")</td>
+                    <td>
+                        @if (canCancel)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@booking.Id" method="post"
+                                  onsubmit="return confirm('Cancel this booking?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                            </form>
+                        }
+                        else if (isActive)
+                        {
+                            <small class="text-muted">Less than 24h away</small>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Resources" asp-action="Index" class="btn btn-primary">Book another appointment</a>

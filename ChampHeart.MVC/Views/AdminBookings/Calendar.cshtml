@@ -1,0 +1,69 @@
+﻿@model CalendarViewModel
+
+@{
+    ViewData["Title"] = "Booking Calendar";
+    var previous = Model.Month.AddMonths(-1);
+    var next = Model.Month.AddMonths(1);
+    var today = ClinicTime.Today();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-action="Calendar" asp-route-year="@previous.Year" asp-route-month="@previous.Month"
+       class="btn btn-outline-secondary">&laquo; @previous.ToString("MMMM")</a>
+
+    <h2 class="mb-0">@Model.Month.ToString("MMMM yyyy")</h2>
+
+    <a asp-action="Calendar" asp-route-year="@next.Year" asp-route-month="@next.Month"
+       class="btn btn-outline-secondary">@next.ToString("MMMM") &raquo;</a>
+</div>
+
+<p class="text-muted">
+    Showing approved and pending bookings (Toronto time).
+    <span class="badge bg-success">Approved</span>
+    <span class="badge bg-warning text-dark">Pending</span>
+    <a asp-action="Calendar" class="ms-2">Today</a>
+</p>
+
+<table class="table table-bordered calendar">
+    <thead class="table-light">
+        <tr>
+            <th>Sun</th>
+            <th>Mon</th>
+            <th>Tue</th>
+            <th>Wed</th>
+            <th>Thu</th>
+            <th>Fri</th>
+            <th>Sat</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (var weekStart = Model.GridStart; weekStart <= Model.GridEnd; weekStart = weekStart.AddDays(7))
+        {
+            <tr>
+                @for (var i = 0; i < 7; i++)
+                {
+                    var day = weekStart.AddDays(i);
+                    var inMonth = day.Month == Model.Month.Month;
+
+                    <td class="@(inMonth ? "" : "bg-light text-muted") @(day == today ? "border-primary border-2" : "")"
+                        style="width: 14.28%; height: 110px; vertical-align: top;">
+                        <div class="fw-bold">@day.Day</div>
+
+                        @foreach (var booking in Model.BookingsOn(day))
+                        {
+                            var start = ClinicTime.ToLocal(booking.StartTime);
+                            var badge = booking.Status == "Approved" ? "bg-success" : "bg-warning text-dark";
+
+                            <div class="badge @badge d-block text-start text-wrap mb-1"
+                                 title="@booking.UserEmail - @booking.Status">
+                                @start.ToString("HH:mm") @booking.ResourceName
+                            </div>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-outline-secondary">Back to bookings</a>

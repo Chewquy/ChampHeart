@@ -1,8 +1,49 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3 text-center">
+    <h1 class="display-5">ChampHeart Campus Health</h1>
+    <p class="lead">
+        Book appointments with the student health clinic: general consultations, nursing,
+        mental health, physiotherapy and nutrition.
+    </p>
+
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <p>Log in with your student account to see available times and book an appointment.</p>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg">Log In</a>
+        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-lg">Register</a>
+    }
+    else
+    {
+        <p>Welcome back, @User.Identity.Name.</p>
+        <a asp-controller="Resources" asp-action="Index" class="btn btn-primary btn-lg">Browse Services</a>
+        <a asp-controller="Bookings" asp-action="Index" class="btn btn-outline-primary btn-lg">My Bookings</a>
+    }
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    <h4>Clinic administration</h4>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-controller="AdminBookings" asp-action="Index" class="btn btn-outline-secondary">Manage Bookings</a>
+        <a asp-controller="AdminBookings" asp-action="Calendar" class="btn btn-outline-secondary">Calendar</a>
+        <a asp-controller="AdminResources" asp-action="Index" class="btn btn-outline-secondary">Manage Resources</a>
+    </div>
+}
+
+<div class="row text-center">
+    <div class="col-md-4 mb-3">
+        <h5>1. Find a service</h5>
+        <p class="text-muted">Search by name, category or a date with free times.</p>
+    </div>
+    <div class="col-md-4 mb-3">
+        <h5>2. Pick a time</h5>
+        <p class="text-muted">Choose a free 30 or 60 minute slot between 9:00 and 17:00.</p>
+    </div>
+    <div class="col-md-4 mb-3">
+        <h5>3. Get approved</h5>
+        <p class="text-muted">The clinic reviews your request. Cancel up to 24 hours before.</p>
+    </div>
 </div>
