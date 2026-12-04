@@ -20,7 +20,6 @@ public class ApplicationDbContext
         ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-
         builder.Entity<Booking>()
             .HasOne(b => b.Resource)
             .WithMany(r => r.Bookings)
