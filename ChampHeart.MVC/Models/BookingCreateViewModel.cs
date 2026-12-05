@@ -4,19 +4,20 @@ namespace ChampHeart.MVC.Models;
 
 public class BookingCreateViewModel
 {
-    [Range(1, int.MaxValue, ErrorMessage = "Please select a valid resource.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Please choose a service and time.")]
     public int ResourceId { get; set; }
 
+    // Display only. The controller always reloads the actual service from the API.
     public string ResourceName { get; set; } = string.Empty;
 
-    // Start time in UTC (ISO 8601), taken from the selected slot
-    [Required(ErrorMessage = "Please select a time slot.")]
+    [Required(ErrorMessage = "Please choose a time slot.")]
     public string Start { get; set; } = string.Empty;
 
     [Display(Name = "Appointment length")]
-    [Range(30, 60, ErrorMessage = "Appointments are 30 or 60 minutes.")]
     public int DurationMinutes { get; set; } = 30;
 
-    // Start time in clinic time, for display only
+    // Display-only fields, never trusted when the form is posted.
     public DateTime LocalStart { get; set; }
+    public bool CanBook30Minutes { get; set; }
+    public bool CanBook60Minutes { get; set; }
 }

@@ -1,52 +1,100 @@
 ﻿@model BookingCreateViewModel
-
 @{
-    ViewData["Title"] = "Book an Appointment";
+    ViewData["Title"] = "Review appointment";
+    var appointmentDate = Model.LocalStart == default
+        ? "Please choose a valid time"
+        : Model.LocalStart.ToString("dddd, MMMM d, yyyy");
+    var timeText = Model.LocalStart == default
+        ? "—"
+        : Model.LocalStart.ToString("h:mm tt");
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-6">
-        <h2>Book an Appointment</h2>
+<a class="care-back" asp-controller="Resources" asp-action="Index">← Explore all services</a>
 
-        <form asp-action="Create" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<section class="care-hero care-checkout-hero">
+    <span class="care-eyebrow">ONE LAST STEP</span>
+    <h1>Review your appointment</h1>
+    <p>Confirm your healthcare service, appointment date and visit length.</p>
+</section>
 
-            <input type="hidden" asp-for="ResourceId" />
-            <input type="hidden" asp-for="ResourceName" />
-            <input type="hidden" asp-for="Start" />
+<div class="care-booking-checkout">
+    <section class="care-availability-card care-checkout-main">
+        <h2>Your appointment</h2>
+        <p class="care-checkout-subtitle">Your room will be assigned automatically by the clinic.</p>
 
-            <dl class="row">
-                <dt class="col-sm-4">Service</dt>
-                <dd class="col-sm-8">@Model.ResourceName</dd>
+        <form asp-controller="Bookings" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+            <input asp-for="ResourceId" type="hidden" />
+            <input asp-for="Start" type="hidden" />
 
-                <dt class="col-sm-4">Date</dt>
-                <dd class="col-sm-8">@Model.LocalStart.ToString("dddd, MMMM d, yyyy")</dd>
+            <div class="care-summary-service">
+                <span class="care-summary-icon" aria-hidden="true">❤</span>
+                <div>
+                    <span class="care-summary-label">HEALTHCARE SERVICE</span>
+                    <h3>@Model.ResourceName</h3>
+                    <small>Campus Health Clinic</small>
+                </div>
+            </div>
 
-                <dt class="col-sm-4">Start time</dt>
-                <dd class="col-sm-8">@Model.LocalStart.ToString("HH:mm") (Toronto time)</dd>
-            </dl>
+            <div class="care-summary-grid">
+                <div class="care-summary-fact">
+                    <span>📅 Date</span>
+                    <strong>@appointmentDate</strong>
+                </div>
+                <div class="care-summary-fact">
+                    <span>🕘 Start time</span>
+                    <strong>@timeText (Toronto)</strong>
+                </div>
+            </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="DurationMinutes" class="control-label"></label>
-                <select asp-for="DurationMinutes" class="form-select">
-                    <option value="30">30 minutes</option>
-                    <option value="60">60 minutes</option>
+            <div class="care-duration-field">
+                <label asp-for="DurationMinutes" class="form-label fw-bold"></label>
+                <select asp-for="DurationMinutes" class="form-select" aria-describedby="durationHelp">
+                    @if (Model.CanBook30Minutes)
+                    {
+                        <option value="30">30 minutes — standard appointment</option>
+                    }
+                    else
+                    {
+                        <option value="30" disabled>30 minutes — unavailable</option>
+                    }
+                    @if (Model.CanBook60Minutes)
+                    {
+                        <option value="60">60 minutes — extended appointment</option>
+                    }
+                    else
+                    {
+                        <option value="60" disabled>60 minutes — unavailable at this time</option>
+                    }
                 </select>
                 <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+                <small id="durationHelp" class="care-form-help">Extended appointments require two consecutive free slots with the same room assignment.</small>
             </div>
 
-            <p class="text-muted">
-                Your request will be reviewed by the clinic. You can cancel it up to 24 hours before the appointment.
-            </p>
+            <div class="care-policy-note">
+                <strong>What happens next?</strong>
+                <p>After submitting, your request will be <strong>Pending approval</strong>. The clinic will review it. You can cancel up to 24 hours before the appointment.</p>
+            </div>
 
-            <div class="form-group mb-3">
-                <button type="submit" class="btn btn-primary">Confirm Booking</button>
-                <a asp-controller="Resources" asp-action="Details" asp-route-id="@Model.ResourceId"
-                   asp-route-date="@Model.LocalStart.ToString("yyyy-MM-dd")"
-                   class="btn btn-outline-secondary">Cancel</a>
+            <div class="care-checkout-actions">
+                <button type="submit" class="btn btn-primary btn-lg"
+                        disabled="@(!Model.CanBook30Minutes && !Model.CanBook60Minutes)">
+                    Request appointment
+                </button>
+                <a asp-controller="Resources" asp-action="Index" class="btn btn-outline-secondary btn-lg">Choose another service</a>
             </div>
         </form>
-    </div>
+    </section>
+
+    <aside class="care-help-card care-checkout-side">
+        <span class="care-summary-icon" aria-hidden="true">✓</span>
+        <h3>Private, simple and convenient</h3>
+        <p>Choose the service you need. Our team handles the location and scheduling details.</p>
+        <hr />
+        <p><strong>Appointment hours</strong><br />9 AM–5 PM, Toronto time</p>
+        <p><strong>Confirmation</strong><br />Your request is not confirmed until approved.</p>
+    </aside>
 </div>
 
 @section Scripts {

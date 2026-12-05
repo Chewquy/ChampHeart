@@ -5,17 +5,29 @@ namespace ChampHeart.MVC.Models;
 
 public class ResourceListViewModel
 {
-    // Filter values from the search form
-    [Display(Name = "Search by name")]
+    [Display(Name = "Search for care")]
     public string? Search { get; set; }
 
+    [Display(Name = "Type of care")]
     public string? Category { get; set; }
 
-    [Display(Name = "Available on")]
+    [Display(Name = "Preferred date")]
     [DataType(DataType.Date)]
     public DateOnly? Date { get; set; }
 
-    public List<string> Categories { get; set; } = new List<string>();
+    public List<string> Categories { get; set; } = new();
 
-    public List<ResourceResponseDTO> Resources { get; set; } = new List<ResourceResponseDTO>();
+    // Retained for compatibility if another view/controller uses Resources.
+    public List<ResourceResponseDTO> Resources { get; set; } = new();
+
+    public List<ServiceCardViewModel> Services { get; set; } = new();
+}
+
+public class ServiceCardViewModel
+{
+    public string Category { get; set; } = string.Empty;
+    public string Title => ServiceCatalog.Title(Category);
+    public string Description => ServiceCatalog.Description(Category);
+    public string Icon => ServiceCatalog.Icon(Category);
+    public int ResourceCount { get; set; }
 }

@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Session state used to keep the JWT returned by the API
 // (must be called before AddControllersWithViews())
-builder.Services.AddMemoryCache();
+builder.Services.AddDistributedMemoryCache(); 
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromMinutes(60);

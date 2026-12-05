@@ -1,66 +1,84 @@
 ﻿@model List<ChampHeart.MVC.DTOs.BookingResponseDTO>
-
 @{
-    ViewData["Title"] = "My Bookings";
+    ViewData["Title"] = "My Appointments";
+    var orderedBookings = Model.OrderByDescending(b => b.StartTime).ToList();
 }
 
-<h2>My Bookings</h2>
-<p class="text-muted">
-    Pending and approved bookings can be cancelled up to 24 hours before the appointment.
-</p>
+<section class="care-hero care-appointments-hero">
+    <span class="care-eyebrow">YOUR CARE, YOUR SCHEDULE</span>
+    <h1>My appointments</h1>
+    <p>View your requests, check their status or cancel when eligible.</p>
+</section>
 
-@if (Model.Count == 0)
+<div class="care-appointments-toolbar">
+    <div>
+        <h2>Your appointments</h2>
+        <p class="text-muted mb-0">@orderedBookings.Count appointment@(orderedBookings.Count == 1 ? "" : "s")</p>
+    </div>
+    <a asp-controller="Resources" asp-action="Index" class="btn btn-primary">+ Book another appointment</a>
+</div>
+
+@if (orderedBookings.Count == 0)
 {
-    <div class="alert alert-info">
-        You have no bookings yet.
-        <a asp-controller="Resources" asp-action="Index">Browse services</a> to book an appointment.
+    <div class="care-empty care-appointments-empty">
+        <div class="care-empty-icon" aria-hidden="true">📅</div>
+        <h3>No appointments yet</h3>
+        <p>Find the care you need and choose an available time.</p>
+        <a asp-controller="Resources" asp-action="Index" class="btn btn-primary">Explore health services</a>
     </div>
 }
 else
 {
-    <table class="table table-striped table-bordered table-hover">
-        <thead class="thead-dark">
-            <tr>
-                <th>Service</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Status</th>
-                <th>Requested on</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var booking in Model)
-            {
-                var start = ClinicTime.ToLocal(booking.StartTime);
-                var end = ClinicTime.ToLocal(booking.EndTime);
-                var isActive = booking.Status == "Pending" || booking.Status == "Approved";
-                var canCancel = isActive &&
-                    DateTime.SpecifyKind(booking.StartTime, DateTimeKind.Utc) > DateTime.UtcNow.AddHours(24);
-
-                <tr>
-                    <td>@booking.ResourceName</td>
-                    <td>@start.ToString("ddd, MMM d, yyyy")</td>
-                    <td>@start.ToString("HH:mm") - @end.ToString("HH:mm")</td>
-                    <td><partial name="_StatusBadge" model="booking.Status" /></td>
-                    <td>@ClinicTime.ToLocal(booking.CreatedAt).ToString("MMM d, yyyy")</td>
-                    <td>
-                        @if (canCancel)
-                        {
-                            <form asp-action="Cancel" asp-route-id="@booking.Id" method="post"
-                                  onsubmit="return confirm('Cancel this booking?');">
-                                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
-                            </form>
-                        }
-                        else if (isActive)
-                        {
-                            <small class="text-muted">Less than 24h away</small>
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="care-appointments-list">
+        @foreach (var booking in orderedBookings)
+        {
+            var start = ClinicTime.ToLocal(booking.StartTime);
+            var end = ClinicTime.ToLocal(booking.EndTime);
+            var active = booking.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase)
+                || booking.Status.Equals("Approved", StringComparison.OrdinalIgnoreCase);
+            var canCancel = active && DateTime.SpecifyKind(booking.StartTime, DateTimeKind.Utc) > DateTime.UtcNow.AddHours(24);
+            var serviceTitle = BookingPresentation.ServiceTitle(booking.ResourceName);
+            <article class="care-appointment-card">
+                <div class="care-appointment-top">
+                    <div class="care-appointment-heading">
+                        <span class="care-summary-icon" aria-hidden="true">❤</span>
+                        <div>
+                            <span class="care-summary-label">HEALTHCARE APPOINTMENT</span>
+                            <h3>@serviceTitle</h3>
+                            <span class="care-appointment-id">Reference #@booking.Id</span>
+                        </div>
+                    </div>
+                    <partial name="_StatusBadge" model="booking.Status" />
+                </div>
+                <div class="care-appointment-meta">
+                    <div><span>📅 Date</span><strong>@start.ToString("dddd, MMMM d, yyyy")</strong></div>
+                    <div><span>🕘 Time</span><strong>@start.ToString("h:mm tt") – @end.ToString("h:mm tt")</strong></div>
+                    <div><span>📝 Requested</span><strong>@ClinicTime.ToLocal(booking.CreatedAt).ToString("MMM d, yyyy")</strong></div>
+                </div>
+                <div class="care-appointment-footer">
+                    <span>
+                        @(booking.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase)
+                                ? "Waiting for clinic approval."
+                                : booking.Status.Equals("Approved", StringComparison.OrdinalIgnoreCase)
+                                ? "Your appointment has been approved."
+                                : booking.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase)
+                                ? "This appointment was cancelled."
+                                : "This appointment was not approved.")
+                    </span>
+                    @if (canCancel)
+                    {
+                        <form asp-controller="Bookings" asp-action="Cancel" asp-route-id="@booking.Id" method="post"
+                              onsubmit="return confirm('Cancel this appointment?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel appointment</button>
+                        </form>
+                    }
+                    else if (active)
+                    {
+                        <small>Cancellation is unavailable less than 24 hours before the appointment.</small>
+                    }
+                </div>
+            </article>
+        }
+    </div>
 }
-
-<a asp-controller="Resources" asp-action="Index" class="btn btn-primary">Book another appointment</a>
